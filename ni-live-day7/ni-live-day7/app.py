@@ -41,13 +41,15 @@ def create_app(engine, faults_csv=None):
             engine.speed = float(d["value"])
         elif a == "jump":
             engine.jump(d["value"])
+        elif a == "restart":
+            engine.jump(str(engine.feed.start))
         else:
             return jsonify({"error": "unknown action"}), 400
         return jsonify({"ok": True})
 
     return app
 
-from engine import Engine  # Check engine.py if the class name is different
+from engine import Engine
 
-engine = Engine()
+engine = Engine(db="/tmp/npas.db", fresh=True)
 app = create_app(engine)

@@ -101,6 +101,11 @@ label{color:var(--muted);font-size:13px}
     <div class="row" style="margin-top:10px">
       <label>Demo: jump to just before <select id="jump"></select></label>
       <button id="go">Jump</button>
+      <div class="row" style="margin-top:10px">
+      <label>Demo: jump to just before <select id="jump"></select></label>
+      <button id="go">Jump</button>
+      <button id="restart">Restart</button>
+    </div>
     </div>
     <div class="note"><b>Problem</b>: a fixed limit is broken, a line is down, or readings have stopped. <b>Check</b>: nothing is over a limit, but a reading is unusually high for the current traffic and time of day, and has stayed that way. "Expected" values come from a model trained on 18 healthy days. Traffic is also compared with what is usual for the time of day: much higher or much lower than ever seen on a healthy day is a Check too. A Check says what is unusual, not why.<br>Data source: simulated feed (synthetic readings with known, hidden faults).</div>
   </div>
@@ -239,6 +244,7 @@ $('go').onclick = async () => {
   const p = n => String(n).padStart(2, '0');
   await post({action: 'jump', value: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:00`}); tick();
 };
+$('restart').onclick = () => post({action: 'restart'});
 fetch('/api/faults').then(r => r.json()).then(list => list.forEach(f => {
   const o = document.createElement('option'); o.value = f.onset; o.textContent = f.id + ' – ' + f.kind + ' (' + fmtTime(f.onset) + ')'; $('jump').appendChild(o);
 }));
