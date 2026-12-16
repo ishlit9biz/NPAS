@@ -46,3 +46,8 @@ def create_app(engine, faults_csv=None):
         return jsonify({"ok": True})
 
     return app
+
+from engine import Engine  # Check engine.py if the class name is different
+
+engine = Engine()
+app = create_app(engine)
