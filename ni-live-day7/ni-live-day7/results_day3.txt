@@ -1,0 +1,22 @@
+PART A  Healthy days the model never saw (days 15-17), model trained on days 0-14 only
+  learned Checks raised : 0
+  fixed-limit alerts    : 2  ({'latency': 2})
+
+PART B  Test period (12 days) with the deployed model (trained on days 0-17)
+   id             fault          class first Check Check lead first fixed alert fixed lead as wanted?
+G1-G3     sensor_glitch         glitch           -          -      11-27 07:00*          -         OK
+  F08          wan1_cut         sudden           -          -       11-28 12:00      after         OK
+  F03    wan1_degrading      precursor 11-29 02:21      9.7 h       11-29 12:00      after         OK
+  F04   wan2_congestion explained_load           -          -      12-01 10:23*          -         OK
+   G4    latency_glitch         glitch           -          -      12-01 20:00*          -         OK
+  F06      lan_overload explained_load           -          -                 -          -         OK
+  F09        power_loss         sudden           -          -       12-02 12:02      after         OK
+  F01   fan_degradation      precursor 12-03 10:13     25.4 h       12-04 09:54      1.7 h         OK
+  F10 wan2_latency_step   silent_drift 12-05 00:06          -      12-05 03:18*          -         OK
+  F05   router_overload   silent_drift 12-05 11:44          -                 -          -         OK
+  F02      dust_airflow   silent_drift 12-07 01:58          -      12-07 19:11*          -         OK
+  (lead = hours before the failure; 'after' = fired only once it had already failed; '-' = nothing fired / no failure)
+  (* = a one-minute blip that happened to fall inside the fault's time window; it is not the fixed limits catching the fault)
+
+  Checks outside every fault window (false alarms): 0
+  One-minute fixed-limit blips (sensor glitches, random spikes): 10  -> the learned check raised none of them

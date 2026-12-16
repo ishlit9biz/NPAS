@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Performance Analysis</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --ink:#1b2430; --muted:#667085; --line:#e3e6eb;
+  --good:#1a7f4b; --good-bg:#e5f4ec; --bad:#b42318; --bad-bg:#fdeceb;
+  --check:#9a5b00; --check-bg:#fff3dc; --none:#475467; --none-bg:#eceff3; --accent:#1f4ed8;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141b; --card:#171e27; --ink:#e8ecf2; --muted:#9aa5b5; --line:#2a3340;
+  --good:#5fd39a; --good-bg:#12301f; --bad:#ff8f86; --bad-bg:#3b1714;
+  --check:#f5c46b; --check-bg:#392a0d; --none:#b3bdcb; --none-bg:#222b37; --accent:#7fa0ff;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+h1{font-size:22px;margin:0;font-weight:650}
+.sub{color:var(--muted);font-size:13px}
+.clock{font-variant-numeric:tabular-nums;font-weight:600;font-size:16px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-size:12px;margin-left:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{margin:0;font-size:16px;font-weight:650;display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:12px;font-weight:650;padding:3px 11px;border-radius:99px}
+.Good{color:var(--good);background:var(--good-bg)} .Problem{color:var(--bad);background:var(--bad-bg)}
+.Check{color:var(--check);background:var(--check-bg)} .NoData{color:var(--none);background:var(--none-bg)}
+.reason{margin:10px 0 14px;min-height:44px}
+.metrics{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:10px}
+.metrics b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.ctrend{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.chint{font-size:13px;margin:0 0 12px;padding:8px 10px;background:var(--check-bg);border-radius:8px}
+.chint b{color:var(--check)}
+.ctraffic{font-size:13px;margin:-4px 0 12px;padding:8px 10px;background:var(--check-bg);border-radius:8px}
+.ctraffic b{color:var(--check)}
+.cnote{font-size:12px;color:var(--muted);margin:-6px 0 12px}
+.attn{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.attn h3{margin:0;padding:12px 18px;border-bottom:1px solid var(--line)}
+.attn .none{padding:14px 18px;color:var(--muted)}
+.arow{display:grid;grid-template-columns:28px 1fr;gap:4px 12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+.rank{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.ahead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-weight:650}
+.asub{font-size:13px;color:var(--muted);margin-top:3px}
+.asub b{color:var(--ink);font-weight:600}
+.attnnote{font-size:12px;color:var(--muted);padding:8px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.stale .metrics{opacity:.55}
+.stale-note{display:none;width:100%;font-size:12px}
+.stale .stale-note{display:block}
+h3{font-size:14px;margin:28px 0 8px;font-weight:650}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.when,td:nth-child(2){white-space:nowrap}
+.when{font-variant-numeric:tabular-nums;color:var(--muted)}
+.state{white-space:nowrap}
+.empty{padding:16px;color:var(--muted)}
+.controls{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.bar{flex:1;min-width:160px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);width:0}
+label{color:var(--muted);font-size:13px}
+.note{color:var(--muted);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Network Performance Analysis</h1>
+      <div class="sub">Dual-WAN router health and early-warning analytics</div>
+    </div>
+    <div class="clock" id="clock">&nbsp;</div>
+  </header>
+
+  <div class="attn" id="attn"></div>
+
+  <div class="cards" id="cards"></div>
+
+  <h3>Recent alerts</h3>
+  <div id="alerts"></div>
+
+  <div class="controls">
+    <div class="row">
+      <button id="pp">Pause</button>
+      <label>Speed <select id="speed">
+        <option value="24">1 day per minute</option>
+        <option value="96">1 day per 15 s</option>
+        <option value="360">1 day per 4 s</option>
+        <option value="1440">1 day per second</option>
+      </select></label>
+      <div class="bar"><i id="prog"></i></div>
+      <span class="sub" id="progtxt"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label>Demo: jump to just before <select id="jump"></select></label>
+      <button id="go">Jump</button>
+    </div>
+    <div class="note"><b>Problem</b>: a fixed limit is broken, a line is down, or readings have stopped. <b>Check</b>: nothing is over a limit, but a reading is unusually high for the current traffic and time of day, and has stayed that way. "Expected" values come from a model trained on 18 healthy days. Traffic is also compared with what is usual for the time of day: much higher or much lower than ever seen on a healthy day is a Check too. A Check says what is unusual, not why.<br>Data source: simulated feed (synthetic readings with known, hidden faults).</div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmtTime = s => { const d = new Date(s.replace(' ', 'T')); return d.toLocaleString('en-GB', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}); };
+const num = (v, d=0, u='') => v == null ? 'n/a' : v.toFixed(d) + u;
+let paused = false, speedSet = false;
+
+/*RANK-START*/
+// Ranks what needs attention. Page-only: reads the state the analyzer already reports, changes no detection.
+// Order: 1) a line/router with a limit broken (Problem), then readings stopped (No data), then Checks;
+//        2) inside a tier: an estimate of time-to-limit comes first, soonest first;  3) then "still getting worse" without an estimate;
+//        4) then the item open longest. Ties keep the order WAN 1, WAN 2, Router.  This is an ordering, not a probability.
+function hoursToLimit(trend) {
+  if (!trend) return null;
+  if (trend.includes('within the hour')) return 0.5;
+  const m = trend.match(/in about ([0-9.]+) hours/);
+  return m ? parseFloat(m[1]) : null;
+}
+function rankItems(components, alerts) {
+  const tier = {'Problem': 0, 'No data': 1, 'Check': 2};
+  const items = [];
+  ['WAN1', 'WAN2', 'Router'].forEach((name, order) => {
+    const c = components[name];
+    if (!c || !(c.state in tier)) return;
+    const mine = (alerts || []).filter(a => a.active && (a.component === name || (name === 'Router' && a.component === 'LAN')));
+    const since = mine.length ? mine.map(a => a.start).sort()[0] : null;
+    items.push({name, order, state: c.state, reason: c.reason, trend: c.trend, hint: c.hint, traffic: c.traffic,
+                tier: tier[c.state], hours: hoursToLimit(c.trend), worse: !!c.trend, since});
+  });
+  items.sort((a, b) => a.tier - b.tier
+    || (a.hours != null ? 0 : 1) - (b.hours != null ? 0 : 1)
+    || (a.hours != null && b.hours != null ? a.hours - b.hours : 0)
+    || (b.worse ? 1 : 0) - (a.worse ? 1 : 0)
+    || (a.since || '9').localeCompare(b.since || '9')
+    || a.order - b.order);
+  return items;
+}
+/*RANK-END*/
+
+function renderAttention(components, alerts) {
+  const host = $('attn'); host.innerHTML = '';
+  const h = document.createElement('h3'); h.textContent = 'Needs attention'; host.appendChild(h);
+  const items = rankItems(components, alerts);
+  if (!items.length) { const d = document.createElement('div'); d.className = 'none'; d.textContent = 'Nothing needs attention: all three parts are within limits and behaving as expected.'; host.appendChild(d); return; }
+  items.forEach((it, i) => {
+    const row = document.createElement('div'); row.className = 'arow';
+    const r = document.createElement('div'); r.className = 'rank'; r.textContent = i + 1;
+    const body = document.createElement('div');
+    const head = document.createElement('div'); head.className = 'ahead';
+    const nm = document.createElement('span'); nm.textContent = it.name === 'Router' ? 'Router' : it.name.replace('WAN', 'WAN ');
+    const pill = document.createElement('span'); pill.className = 'pill ' + (it.state === 'No data' ? 'NoData' : it.state); pill.textContent = it.state;
+    const why = document.createElement('span'); why.style.fontWeight = '400'; why.textContent = it.reason;
+    head.append(nm, pill, why); body.appendChild(head);
+    const bits = [];
+    if (it.trend) bits.push(it.trend);
+    if (it.hint) bits.push('What to check first: ' + it.hint);
+    if (it.since) bits.push('Open since ' + fmtTime(it.since) + '.');
+    if (bits.length) { const sub = document.createElement('div'); sub.className = 'asub'; sub.textContent = bits.join(' '); body.appendChild(sub); }
+    row.append(r, body); host.appendChild(row);
+  });
+  const n = document.createElement('div'); n.className = 'attnnote';
+  n.textContent = 'Ordered by: limit broken, then readings stopped, then Checks; within these, the soonest estimated time-to-limit first, then the longest open. An order of attention, not a probability of failure.';
+  host.appendChild(n);
+}
+
+function card(name, c) {
+  const m = c.metrics, cls = c.state === 'No data' ? 'NoData' : c.state;
+  const ex = v => v == null ? '' : ' (expected ' + v + ')';
+  const items = name === 'Router'
+    ? [['Temperature', num(m.temp_c, 1, ' \u00b0C') + ex(m.temp_expected == null ? null : m.temp_expected.toFixed(1))],
+       ['Router latency', num(m.latency_ms, 1, ' ms') + ex(m.latency_expected == null ? null : m.latency_expected.toFixed(1))],
+       ['LAN traffic', num(m.lan_bw_mbps, 0, ' Mbps') + ex(m.lan_expected == null ? null : m.lan_expected.toFixed(0))]]
+    : [['Latency', num(m.latency_ms, 0, ' ms') + ex(m.latency_expected == null ? null : m.latency_expected.toFixed(0))],
+       ['Traffic', num(m.bw_mbps, 0, ' Mbps') + ex(m.bw_expected == null ? null : m.bw_expected.toFixed(0))], ['Line used', num(m.util_pct, 0, '%')]];
+  const el = document.createElement('div'); el.className = 'card';
+  el.innerHTML = '<h2><span></span><span class="pill ' + cls + '"></span></h2><p class="reason"></p><div class="ctraffic"></div><div class="ctrend"></div><div class="chint"></div><div class="cnote"></div><div class="metrics"></div>';
+  if (c.stale) el.classList.add('stale');
+  el.querySelector('h2 span').textContent = name === 'Router' ? 'Router' : name.replace('WAN', 'WAN ');
+  el.querySelector('.pill').textContent = c.state;
+  el.querySelector('.reason').textContent = c.reason;
+  const ct = el.querySelector('.ctraffic');
+  if (c.traffic && c.traffic !== c.reason) { const b = document.createElement('b'); b.textContent = 'Traffic: '; ct.appendChild(b); ct.appendChild(document.createTextNode(c.traffic)); } else ct.remove();
+  const tr = el.querySelector('.ctrend'); if (c.trend) tr.textContent = c.trend; else tr.remove();
+  const ch = el.querySelector('.chint');
+  if (c.hint) { const b = document.createElement('b'); b.textContent = 'What to check first: '; ch.appendChild(b); ch.appendChild(document.createTextNode(c.hint)); } else ch.remove();
+  const cn = el.querySelector('.cnote'); if (c.note) cn.textContent = c.note; else cn.remove();
+  const box = el.querySelector('.metrics');
+  const note = document.createElement('span'); note.className = 'stale-note'; note.textContent = 'Last values received before the readings stopped:'; box.appendChild(note);
+  items.forEach(([k, v]) => { const s = document.createElement('span'); s.textContent = k + ' '; const b = document.createElement('b'); b.textContent = v; s.appendChild(b); box.appendChild(s); });
+  return el;
+}
+
+function renderAlerts(list) {
+  const host = $('alerts'); host.innerHTML = '';
+  if (!list.length) { host.className = 'card empty'; host.textContent = 'No alerts yet.'; return; }
+  host.className = '';
+  const t = document.createElement('table');
+  t.innerHTML = '<thead><tr><th>Started</th><th>Where</th><th>What</th><th>Status</th></tr></thead>';
+  const tb = document.createElement('tbody');
+  list.forEach(a => {
+    const tr = document.createElement('tr');
+    const where = a.component === 'Router' || a.component === 'LAN' ? a.component : a.component.replace('WAN', 'WAN ');
+    const status = a.active ? 'Active' : 'Ended ' + fmtTime(a.end).slice(-5);
+    [[fmtTime(a.start), 'when'], [where, ''], [(a.rule.startsWith('drift_') ? 'Early warning: ' : a.rule.startsWith('traffic_') ? 'Unusual traffic: ' : '') + a.message, ''], [status, 'state']].forEach(([txt, cls]) => {
+      const td = document.createElement('td'); td.className = cls; td.textContent = txt; tr.appendChild(td);
+    });
+    if (a.active) tr.lastChild.style.color = 'var(--bad)', tr.lastChild.style.fontWeight = 600;
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); host.appendChild(t);
+}
+
+async function tick() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    $('clock').textContent = new Date(s.sim_time.replace(' ', 'T')).toLocaleString('en-GB', {weekday:'short', day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) + (s.done ? ' – replay finished' : '');
+    const cards = $('cards'); cards.innerHTML = '';
+    ['WAN1', 'WAN2', 'Router'].forEach(k => cards.appendChild(card(k, s.components[k])));
+    renderAttention(s.components, s.alerts);
+    renderAlerts(s.alerts);
+    $('prog').style.width = (s.progress * 100).toFixed(1) + '%';
+    $('progtxt').textContent = (s.progress * 100).toFixed(0) + '% of replay';
+    paused = s.paused; $('pp').textContent = paused ? 'Resume' : 'Pause';
+    if (!speedSet) { const o = [...$('speed').options].find(o => +o.value === s.speed); if (o) $('speed').value = o.value; speedSet = true; }
+  } catch (e) { $('clock').textContent = 'Connection lost'; }
+}
+const post = body => fetch('/api/control', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+$('pp').onclick = async () => { await post({action: paused ? 'resume' : 'pause'}); tick(); };
+$('speed').onchange = async () => { await post({action: 'speed', value: $('speed').value}); };
+$('go').onclick = async () => {
+  const d = new Date($('jump').value.replace(' ', 'T')); d.setHours(d.getHours() - 3);
+  const p = n => String(n).padStart(2, '0');
+  await post({action: 'jump', value: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:00`}); tick();
+};
+fetch('/api/faults').then(r => r.json()).then(list => list.forEach(f => {
+  const o = document.createElement('option'); o.value = f.onset; o.textContent = f.id + ' – ' + f.kind + ' (' + fmtTime(f.onset) + ')'; $('jump').appendChild(o);
+}));
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

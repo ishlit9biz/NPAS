@@ -1,0 +1,19 @@
+fault_id,kind,component,cls,expect,onset,failure,end,note
+G5,temp_glitch,Router,glitch,none,2026-11-27 13:00:00,,2026-11-27 13:00:00,one temperature reading of 91 C
+G6,temp_glitch,Router,glitch,none,2026-11-28 02:00:00,,2026-11-28 02:00:00,one temperature reading of 87.5 C
+G8,traffic_glitch,WAN1,glitch,none,2026-11-28 11:00:00,,2026-11-28 11:00:00,one WAN 1 traffic reading of 0 Mbps while the line is up
+T10,wan2_cut,WAN2,sudden,none,2026-11-28 15:00:00,2026-11-28 15:00:00,2026-11-28 15:30:00,WAN 2 down 30 min with no warning
+G7,latency_glitch,WAN1,glitch,none,2026-11-29 03:00:00,,2026-11-29 03:00:00,one WAN 1 latency reading of 640 ms
+T09,router_overload_light,Router,silent_drift,drift_rtr_lat|drift_temp,2026-11-29 14:00:00,,2026-11-29 19:00:00,router latency x3 and +3 C for 5 h (Sunday)
+G9,lan_glitch,LAN,glitch,none,2026-11-29 22:00:00,,2026-11-29 22:00:00,one LAN reading of 1000 Mbps
+T05,both_wan_low,WAN1+WAN2,traffic_low,traffic_wan1_low|traffic_wan2_low,2026-11-30 10:00:00,,2026-11-30 16:00:00,both lines fall to 30 % for 6 h on a weekday
+T01,wan1_night_surge,WAN1,traffic_high,traffic_wan1_high,2026-11-30 23:00:00,,2026-12-01 05:00:00,WAN 1 traffic x4 for 6 h overnight (about 45 Mbps instead of 11); no limit near
+T02,wan2_traffic_drop,WAN2,traffic_low,traffic_wan2_low,2026-12-01 09:00:00,,2026-12-01 17:00:00,"WAN 2 traffic falls to 12 % for 8 h; line up, latency normal"
+T04,lan_uplink_failing,LAN,traffic_low,traffic_lan_low,2026-12-02 08:00:00,,2026-12-02 13:00:00,LAN traffic falls to 10 % for 5 h on a weekday morning
+B5,busy_period,WAN1+WAN2,benign,none,2026-12-02 14:00:00,,2026-12-02 17:00:00,both lines +45 % for 3 h; also present in the healthy history
+K4,backup,LAN,benign,none,2026-12-03 02:00:00,,2026-12-03 04:00:00,+450 Mbps internal transfer for 2 h; also present in the healthy history
+T08,wan2_degrading,WAN2,precursor,drift_wan2_lat,2026-12-03 06:00:00,2026-12-03 16:00:00,2026-12-03 16:04:00,"WAN 2 latency x1 to x2.6 over 10 h, then drops 4 min"
+T03,lan_storm,LAN,traffic_high,traffic_lan_high,2026-12-04 10:00:00,,2026-12-04 13:00:00,+650 Mbps internal traffic for 3 h
+T06,wan1_mild_rise,WAN1,subtle,informational,2026-12-05 08:00:00,,2026-12-05 16:00:00,WAN 1 traffic x1.35 for 8 h (smaller than the +50 % the system ignores by design)
+T11,power_loss,Router,sudden,none,2026-12-06 20:00:00,2026-12-06 20:00:00,2026-12-06 20:15:00,no readings for 15 min
+T07,fan_degradation,Router,precursor,drift_temp,2026-12-07 04:00:00,2026-12-08 10:32:00,2026-12-08 10:52:00,temperature climbs for ~32 h until thermal shutdown

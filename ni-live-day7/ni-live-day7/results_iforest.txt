@@ -1,0 +1,18 @@
+PART A  unseen healthy days 15-17: Isolation Forest alerts = 0  (share of single readings over the line: 0.09%)
+
+   id             fault          class current check Isolation Forest note
+G1-G3     sensor_glitch         glitch             -                -     
+  F08          wan1_cut         sudden             -                -     
+  F03    wan1_degrading      precursor   11-29 02:21                -     
+  F04   wan2_congestion explained_load             -                -     
+   G4    latency_glitch         glitch             -                -     
+  F06      lan_overload explained_load             -                -     
+  F09        power_loss         sudden             -                -     
+  F01   fan_degradation      precursor   12-03 10:13                -     
+  F10 wan2_latency_step   silent_drift   12-05 00:06                -     
+  F05   router_overload   silent_drift   12-05 11:44      12-05 12:25     
+  F02      dust_airflow   silent_drift   12-07 01:58                -     
+
+  Isolation Forest alerts outside every fault window: 0; where nothing should fire: 0
+
+VERDICT: clean=True, earlier-by-1h=False, finds-extra=False  ->  DROP (adds nothing the current check lacks)

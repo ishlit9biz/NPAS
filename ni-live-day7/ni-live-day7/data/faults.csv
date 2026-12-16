@@ -1,0 +1,12 @@
+fault_id,kind,component,cls,shape,onset,failure,end,note
+G1-G3,sensor_glitch,Router,glitch,one-sample,2026-11-27 07:00:00,,2026-11-28 05:00:00,three isolated temperature readings of 88-94 C
+F08,wan1_cut,WAN1,sudden,step,2026-11-28 12:00:00,2026-11-28 12:00:00,2026-11-28 12:45:00,WAN 1 down 45 min with no warning
+F03,wan1_degrading,WAN1,precursor,ramp,2026-11-29 00:00:00,2026-11-29 12:00:00,2026-11-29 12:05:00,"WAN 1 latency rises x1 to x3 over 12 h, then drops 5 min"
+F04,wan2_congestion,WAN2,explained_load,window,2026-11-30 00:00:00,,2026-12-01 12:00:00,WAN 2 demand x1.7 for 36 h; latency is high because the line is full
+G4,latency_glitch,WAN2,glitch,one-sample,2026-12-01 20:00:00,,2026-12-01 20:00:00,one WAN 2 latency reading of 850 ms
+F06,lan_overload,LAN,explained_load,window,2026-12-02 02:00:00,,2026-12-02 06:00:00,700 Mbps internal transfer for 4 h
+F09,power_loss,Router,sudden,step,2026-12-02 12:00:00,2026-12-02 12:00:00,2026-12-02 12:20:00,no readings at all for 20 min
+F01,fan_degradation,Router,precursor,ramp,2026-12-03 00:00:00,2026-12-04 11:34:00,2026-12-04 11:54:00,temperature climbs for ~40 h until thermal shutdown
+F10,wan2_latency_step,WAN2,silent_drift,step,2026-12-05 00:00:00,,2026-12-05 08:00:00,"WAN 2 latency x1.8 for 8 h, below any fixed limit"
+F05,router_overload,Router,silent_drift,window,2026-12-05 12:00:00,,2026-12-05 18:00:00,"router latency x4.5 and +4 C for 6 h, below fixed limits"
+F02,dust_airflow,Router,silent_drift,ramp,2026-12-06 00:00:00,,2026-12-08 23:59:00,"temperature drifts +10 C over 3 days, never fails"

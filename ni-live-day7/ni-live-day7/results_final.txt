@@ -1,0 +1,33 @@
+analyzer: Fixed limits + learned expectations | traffic models loaded: ['lan', 'wan1', 'wan2']
+
+PART A  18 fresh healthy days (0-17)
+  learned Checks (all false alarms): 0
+  fixed-limit alerts: 10  {'utilisation': 6, 'latency': 4}
+
+PART B  test days 18-29, one row per labelled event
+ id                 event        class             expected Check  first Check after onset   lead      first fixed alert related Checks      result
+ G5           temp_glitch       glitch                       none            -           -      -                      -              -          OK
+ G6           temp_glitch       glitch                       none            -           -      -                      -              -          OK
+ G8        traffic_glitch       glitch                       none            -           -      -                      -              -          OK
+T10              wan2_cut       sudden                       none            -           -      -    28 Nov 15:00 (down)              -          OK
+ G7        latency_glitch       glitch                       none            -           -      -                      -              -          OK
+T09 router_overload_light silent_drift drift_rtr_lat / drift_temp 29 Nov 13:45     -15 min      -                      -              -          OK
+ G9            lan_glitch       glitch                       none            -           -      -                      -              -          OK
+T05          both_wan_low  traffic_low    t_wan1_low / t_wan2_low 30 Nov 10:28     +28 min      -                      -              -          OK
+T01      wan1_night_surge traffic_high                t_wan1_high 30 Nov 23:16     +16 min      -                      -              -          OK
+T02     wan2_traffic_drop  traffic_low                 t_wan2_low 01 Dec 09:25     +25 min      -                      -              -          OK
+T04    lan_uplink_failing  traffic_low                  t_lan_low 02 Dec 10:15    +135 min      -                      -              -          OK
+ B5           busy_period       benign                       none            -           -      -                      -              -          OK
+ K4                backup       benign                       none            -           -      -                      -              -          OK
+T08        wan2_degrading    precursor             drift_wan2_lat 03 Dec 07:40    +100 min  8.3 h    03 Dec 16:00 (down)              -          OK
+T03             lan_storm traffic_high                 t_lan_high 04 Dec 10:39     +39 min      -                      -              -          OK
+T06        wan1_mild_rise       subtle              informational            -           -      -                      -              - not flagged
+T11            power_loss       sudden                       none            -           -      - 06 Dec 20:02 (silence)              -          OK
+T07       fan_degradation    precursor                 drift_temp 07 Dec 12:04    +484 min 22.5 h 08 Dec 08:55 (silence)              -          OK
+  (lead = hours before the failure; 'related Checks' = other learned Checks that overlap this event's window)
+
+  learned Checks outside every fault window (false alarms): 0
+  one-minute fixed-limit blips (glitches, random spikes): 6; learned Checks raised by them: 0 counted above
+
+SUMMARY  faults found: 8 of 8 | quiet events kept quiet: 9 of 9 | false alarms: Part A 0, Part B 0
+  missed: none | false alarms on quiet events: none

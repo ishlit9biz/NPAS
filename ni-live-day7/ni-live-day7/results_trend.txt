@@ -1,0 +1,20 @@
+FAN FAULT: estimated vs true time until the router first crosses 70 C
+        time  true (h)  estimate (h)    error
+ 12-03 20:59      12.9          11.2     -1.7
+ 12-03 21:29      12.4          10.8     -1.7
+ 12-04 00:59       8.9           5.5     -3.4
+ 12-04 01:29       8.4           6.2     -2.2
+ 12-04 06:59       2.9           2.2     -0.7
+ 12-04 08:59       0.9           1.2     +0.3
+
+estimates shown 6 times; first at 12.9 h before the crossing
+  when the true time left was 9-18 h: estimate was off by a median of 1.7 h  (median bias -1.7 h)
+  when the true time left was 3-9 h: estimate was off by a median of 2.8 h  (median bias -2.8 h)
+  when the true time left was 0-3 h: estimate was off by a median of 0.5 h  (median bias -0.2 h)
+
+OTHER FAULTS: did an estimate appear, and what did it say?
+  F03 WAN 1 degrading                    estimates shown in  20 of  25 steps; no hours-to-limit (latency only says 'still getting worse')
+  F10 WAN 2 step                         estimates shown in   3 of  18 steps; no hours-to-limit (latency only says 'still getting worse')
+  F05 router overload                    estimates shown in   5 of  16 steps; no hours-to-limit (latency only says 'still getting worse')
+  F02 dust drift                         estimates shown in   0 of 143 steps
+  F01 fan (first day, before limit talk) estimates shown in   2 of  27 steps; hours-to-limit shown 2x, range 11-11 h
