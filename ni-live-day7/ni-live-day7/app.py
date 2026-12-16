@@ -15,8 +15,11 @@ def create_app(engine, faults_csv=None):
 
     @app.get("/api/status")
     def status():
+        if not engine.paused and not engine.done:
+            n = 2000 if engine.speed <= 0 else max(1, int(round(engine.speed)))
+            engine.advance(n)
         return jsonify(engine.snapshot())
-
+    
     @app.get("/api/alerts")
     def alerts():
         return jsonify(engine.store.alerts(min(int(request.args.get("limit", 100)), 1000),
